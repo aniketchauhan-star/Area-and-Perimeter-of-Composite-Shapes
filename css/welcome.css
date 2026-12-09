@@ -1,0 +1,103 @@
+/* ==========================================================================
+   welcome.css -- the welcome page
+   --------------------------------------------------------------------------
+   assets/images/welcome.png (1670 x 942, the title and the winter scene)
+   covers the window. Over it: a canvas with the falling snow and the
+   twinkling stars (js/welcome.js), and the Play button (assets/images/
+   play.png).
+
+   Everything is placed inside .welcome__stage, which is always exactly the
+   picture's shape, so a position in the picture is a percentage of the
+   stage and 1cqw is 1% of the picture's width.
+   ========================================================================== */
+
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  background: #2a3a8f;
+}
+.welcome[hidden] { display: none; }
+
+/* the picture, "cover"-fitted: as small as it can be and still fill the window */
+.welcome__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, calc(100vh * 1670 / 942));
+  aspect-ratio: 1670 / 942;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+
+.welcome__bg,
+.welcome__fx {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* ---- Play: a round button in the snow below the title -----------------------
+   Its box is the gold ring itself (13cqw across), centred at 49.94% across and
+   75.66% down. */
+.welcome__play {
+  position: absolute;
+  left: calc(49.94% - 6.5cqw);
+  top: calc(75.66% - 6.5cqw);
+  width: 13cqw;
+  height: 13cqw;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .2s cubic-bezier(.2, .7, .3, 1);
+}
+.welcome__play:hover { transform: scale(1.07); }
+.welcome__play:active { transform: scale(.94); transition-duration: .12s; }
+.welcome__play:focus-visible { outline: .5cqw solid #f8d064; outline-offset: .6cqw; }
+.welcome__play[disabled] { pointer-events: none; }
+
+/* a warm glow breathing behind the button */
+.welcome__glow {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 120, .85) 0%, rgba(255, 190, 70, .4) 45%, rgba(255, 190, 70, 0) 70%);
+  opacity: .5;
+  pointer-events: none;
+}
+
+/* the gsap-driven layer: it pops in, then breathes */
+.welcome__pop {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+/* play.png is 1261 x 1247 with its round button centred at (612, 615), 919
+   across. It is sized so that button fills the box, and clipped to a circle a
+   little wider than it, which drops the stray flecks round its foot. */
+.welcome__pop img {
+  position: absolute;
+  left: -2.15cqw;
+  top: -2.2cqw;
+  width: 17.8cqw;
+  height: auto;
+  clip-path: circle(37.7% at 48.5% 49.3%);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* the lesson is made for a horizontal screen */
+@media (orientation: portrait) {
+  .welcome { visibility: hidden; }
+}

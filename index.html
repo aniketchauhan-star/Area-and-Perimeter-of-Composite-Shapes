@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pageTitle">pageTitle</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/lesson.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/welcome.css" />
+</head>
+<body>
+  <!-- the winter scene fills the window; the board (assets/images/board.png)
+       sits centred on it at its own 1672 x 941 shape, and the whole lesson
+       lives inside the board -->
+  <main class="scene" id="scene">
+    <!-- the stars in the sky behind the board (js/sky.js) -->
+    <div class="scene__sky" id="sceneSky" aria-hidden="true"></div>
+    <div class="board" id="board">
+      <div class="lesson" id="lesson">
+
+        <!-- the section's name, standing on the board's top edge -->
+        <div class="tag" id="tag" aria-live="polite"><span id="tagText"></span></div>
+
+        <!-- what the voice says, a word at a time, between two gold rules -->
+        <div class="prompt" id="prompt">
+          <span class="prompt__rule" aria-hidden="true"></span>
+          <p class="prompt__text" id="promptText">
+            <span class="type-wrap" id="promptType">
+              <span class="type-ghost" aria-hidden="true"></span>
+              <span class="type" aria-live="polite"><span class="txt"></span></span>
+            </span>
+          </p>
+          <span class="prompt__rule" aria-hidden="true"></span>
+        </div>
+
+        <!-- the stage: the figure (one SVG, 1000 x 440 units) and the layer
+             of cards, answers and blanks over it, the same shape exactly -->
+        <div class="lesson-stage" id="stage">
+          <svg class="figure" id="figure" viewBox="0 0 1000 440" aria-hidden="true">
+            <defs>
+              <filter id="partGlow" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1400" height="840">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="bloom" />
+                <feMerge>
+                  <feMergeNode in="bloom" />
+                  <feMergeNode in="bloom" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <g id="figWarm"></g>
+            <g id="figLen"></g>
+            <g id="figPer"></g>
+            <g id="figPlus"></g>
+            <g id="figArea"></g>
+            <g id="figCut2"></g>
+            <g id="figSum"></g>
+            <g id="figEnd"></g>
+            <g id="figBurst"></g>
+          </svg>
+          <div class="layer" id="layer"></div>
+          <div class="tray" id="tray" hidden></div>
+        </div>
+
+        <!-- confetti falls in here, inside the board's cream panel -->
+        <div class="board-clip" id="boardClip" aria-hidden="true"></div>
+
+        <!-- Skip: shown while a page is explaining, never while it waits -->
+        <button class="skip-btn" id="skipBtn" type="button" hidden>
+          <span data-i18n="btnSkip">btnSkip</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L13 12 L5 19 Z M12 5 L20 12 L12 19 Z" fill="currentColor" /></svg>
+        </button>
+
+        <!-- Continue -->
+        <button class="next-btn" id="nextBtn" type="button" hidden data-i18n-attr="aria-label:a11yNext">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5 L16 12 L8 19.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+
+        <!-- the end -->
+        <div class="end-actions" id="endActions" hidden>
+          <button class="end-btn" id="replayBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12 A7.5 7.5 0 1 0 7 6.4 M4 3.5 V8 H8.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span data-i18n="btnReplay">btnReplay</span>
+          </button>
+        </div>
+
+        <!-- an unseen target the activities answer through -->
+        <i class="gate" id="gate" hidden></i>
+      </div>
+    </div>
+  </main>
+
+  <!-- the welcome page: the picture, snow and stars over it, and Play -->
+  <section class="welcome" id="welcome" hidden>
+    <div class="welcome__stage" id="welcomeStage">
+      <img class="welcome__bg" src="assets/images/welcome.png" alt="" data-i18n-attr="alt:titleHead" draggable="false" />
+      <canvas class="welcome__fx" id="welcomeFx" aria-hidden="true"></canvas>
+      <button class="welcome__play" id="welcomePlay" type="button" data-i18n-attr="aria-label:a11yPlay">
+        <span class="welcome__glow" aria-hidden="true"></span>
+        <span class="welcome__pop"><img src="assets/images/play.png" alt="" draggable="false" /></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- shown instead of the board while the screen is upright -->
+  <p class="rotate-hint" data-i18n="rotateHint">rotateHint</p>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/flow.js"></script>
+  <script src="js/mathtext.js"></script>
+  <script src="js/typer.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/widgets.js"></script>
+  <script src="js/pages.js"></script>
+  <script src="js/comp.js"></script>
+  <script src="js/s1-warmup.js"></script>
+  <script src="js/s2-lengths.js"></script>
+  <script src="js/s3-perimeter.js"></script>
+  <script src="js/s4-plus.js"></script>
+  <script src="js/s5-area.js"></script>
+  <script src="js/s6-cut2.js"></script>
+  <script src="js/s7-summary.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/welcome.js"></script>
+  <script src="js/script.js"></script>
+  <!-- TEMPORARY dev bar (window's bottom-right: page list, Back, Skip, Replay).
+       Delete this line and js/devnav.js to remove it; nothing else refers to it. -->
+  <script src="js/devnav.js"></script>
+</body>
+</html>

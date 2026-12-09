@@ -1,0 +1,93 @@
+/* ==========================================================================
+   style.css -- the window and the board
+   --------------------------------------------------------------------------
+   The winter night (assets/images/bg.png) covers the window. The board
+   (assets/images/board.png, 1672 x 941, its gold frame and holly drawn in)
+   is laid centred over it at its own shape, as large as the window allows.
+   Everything the lesson shows lives inside the board and is sized in its
+   container units (1cqw = 1% of the board's width): css/lesson.css.
+   ========================================================================== */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #2a3a8f;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  background: #2a3a8f url("../assets/images/bg.png") center / cover no-repeat;
+}
+
+/* The stars of the sky behind the board (js/sky.js). Laid exactly over bg.png
+   -- the same "cover" fit, so a star keeps its place in the picture -- and
+   under the board, which hides all but the sky round its frame. */
+.scene__sky {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, calc(100vh * 1672 / 941));
+  aspect-ratio: 1672 / 941;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.sky__canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The board, at the picture's own 1672 : 941, centred. The picture keeps a
+   thin glow round its frame, so it can take the whole window. */
+.board {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(99vw, calc(99vh * 1672 / 941));
+  aspect-ratio: 1672 / 941;
+  margin-left: calc(min(99vw, calc(99vh * 1672 / 941)) / -2);
+  margin-top: calc(min(99vw, calc(99vh * 1672 / 941)) * 941 / 1672 / -2);
+  background: url("../assets/images/board.png") 0 0 / 100% 100% no-repeat;
+  container-type: inline-size;
+}
+
+/* the lesson is made for a horizontal screen */
+.rotate-hint {
+  display: none;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 24px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font: 700 20px/1.4 "Baloo 2", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #fff;
+  background: #2a3a8f;
+}
+
+@media (orientation: portrait) {
+  .scene { visibility: hidden; }
+  .rotate-hint { display: flex; }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

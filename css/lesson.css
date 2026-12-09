@@ -1,0 +1,681 @@
+/* ==========================================================================
+   lesson.css -- the teaching board
+   --------------------------------------------------------------------------
+   Everything here lives inside .board (css/style.css) and is sized in its
+   container units (1cqw = 1% of the board's width), so the page scales with
+   the board at every window size. The board picture is 100 x 56.28cqw; its
+   cream panel runs from 4.1 to 95.8cqw across and 4.7 to 52.3cqw down, with
+   holly in the two top corners and pale trees in the two bottom ones.
+
+   The stage, where the figure and its cards sit, is 87 x 38.28cqw: exactly
+   the shape of the figure's 1000 x 440 viewBox, so a point on the figure and
+   a percentage of the layer over it agree (pages.js place()).
+
+   Colour theme: the board's own cream and gold. Words in night-sky indigo
+   between gold rules; the section's name on a holly-red pill with a gold
+   rim; shapes in icy blue with a deep blue outline, a second part in pine
+   green; the boundary in orange; asked lengths in holly red.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Baloo 2";
+  src: url("../assets/fonts/baloo_2/baloo2-variablefont_wght.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: block;
+}
+
+:root {
+  --font: "Baloo 2", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --ink: #2b2f6e;
+  --ink-soft: #5d6196;
+  --halo: #fbf7f4;
+  --cream: #f9f4f2;
+
+  --gold: #e0a31c;
+  --gold-hi: #f8d064;
+  --gold-deep: #a8740f;
+
+  --red: #c8342f;
+  --red-hi: #e25a4f;
+  --red-deep: #8f1f1c;
+  --pine: #2f8f5b;
+
+  --edge: #2c5fa8;
+  --ice: rgba(126, 176, 236, .36);
+  --blue-part: rgba(96, 156, 232, .5);
+  --green-part: rgba(98, 190, 132, .48);
+  --orange: #ea5a1c;
+  --measure: #5c6084;
+
+  --right: #1a8a4b;
+  --right-face: #27ae63;
+  --right-deep: #17733f;
+  --wrong: #c2640f;
+  --wrong-face: #e58a2e;
+  --wrong-deep: #a3540f;
+
+  --shadow: rgba(60, 40, 40, .22);
+}
+
+/* ---- the board ------------------------------------------------------------- */
+.board {
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lesson {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* Confetti falls inside the cream panel's rounded corners. */
+.board-clip {
+  position: absolute;
+  left: 4.1cqw;
+  right: 4.2cqw;
+  top: 4.7cqw;
+  bottom: 3.95cqw;
+  z-index: 7;
+  border-radius: 2.6cqw;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---- the section's name on the top edge ----------------------------------- */
+.tag {
+  position: absolute;
+  left: 50%;
+  top: 3.7cqw;       /* the gold frame's middle; centred by pages.js (GSAP xPercent / yPercent) */
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  padding: .24em 1.2em .28em;
+  border: .17cqw solid var(--gold-hi);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--red-hi) 0%, var(--red) 52%, #a82824 100%);
+  box-shadow:
+    0 .28cqw 0 var(--red-deep),
+    0 0 1cqw rgba(224, 163, 28, .55),
+    inset 0 .14cqw 0 rgba(255, 255, 255, .35);
+  font-weight: 800;
+  font-size: 1.55cqw;
+  line-height: 1.15;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 .12cqw 0 var(--red-deep);
+  opacity: 0;
+}
+.tag::before,
+.tag::after {
+  content: "";
+  width: .38em;
+  height: .38em;
+  border-radius: 50%;
+  background: var(--gold-hi);
+  box-shadow: 0 0 .5em rgba(248, 208, 100, .8);
+}
+
+/* ---- the header line between its gold rules ------------------------------- */
+.prompt {
+  position: absolute;
+  left: 14cqw;
+  right: 14cqw;
+  top: 5.6cqw;
+  height: 7.2cqw;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4cqw;
+  text-align: center;
+}
+.prompt__rule {
+  flex: 0 0 4cqw;
+  height: .32cqw;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(224, 163, 28, 0) 0%, var(--gold) 100%);
+  box-shadow: 0 0 .5cqw rgba(224, 163, 28, .45);
+  opacity: 0;
+}
+.prompt__rule:last-child {
+  background: linear-gradient(90deg, var(--gold) 0%, rgba(224, 163, 28, 0) 100%);
+}
+.prompt__text {
+  margin: 0;
+  max-width: 62cqw;
+  font-weight: 800;
+  font-size: 2.45cqw;
+  line-height: 1.16;
+  color: var(--ink);
+  transition: color .25s ease;
+}
+.prompt__text .type-wrap { text-align: center; }
+.prompt__text .type-ghost,
+.prompt__text .type { white-space: pre-wrap; text-align: center; text-wrap: balance; }
+.prompt.is-yes .prompt__text { color: var(--right); }
+.prompt.is-no .prompt__text { color: var(--wrong); }
+
+/* ---- the stage: the figure and the layer over it --------------------------- */
+.lesson-stage {
+  position: absolute;
+  left: 6.5cqw;
+  top: 13cqw;
+  width: 87cqw;
+  height: 38.28cqw;
+  z-index: 3;
+}
+.figure {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.figure .is-live,
+.figure .tg__dot-hit { pointer-events: auto; }
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: 2cqw;
+}
+.layer > * {
+  position: absolute;
+  pointer-events: auto;
+}
+
+/* ---- the figure's marks ----------------------------------------------------
+   Every mark is made unseen; the beats (animations.js) reveal it, and a
+   wipe hands it back to this. */
+.tg__fill { opacity: 0; stroke: none; transition: fill .3s ease; }
+.tg__fill.is-ice   { fill: var(--ice); }
+.tg__fill.is-blue  { fill: var(--blue-part); }
+.tg__fill.is-green { fill: var(--green-part); }
+.tg__fill.is-white { fill: #fff; }
+.tg__fill.is-hollow { fill-rule: evenodd; }
+.tg__edge {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: stroke .3s ease, stroke-width .3s ease;
+}
+.tg.is-green-edge .tg__edge { stroke: var(--pine); }
+/* A shape asked about: a thick orange outline. */
+.tg.is-hot .tg__edge { stroke: var(--orange); stroke-width: 7; }
+/* A shape stepped back while another is asked about. */
+.tg.is-away { filter: blur(2px); }
+/* The rest of a shape, shown as a dashed ghost: where a piece fits. */
+.tg.is-ghost .tg__fill { fill: rgba(255, 255, 255, .5); }
+.tg.is-ghost .tg__edge { stroke: #a9a6b8; stroke-width: 3; stroke-dasharray: 10 8; }
+/* A piece about to come out: its outline dashed. */
+.tg.is-dashed .tg__edge { stroke-dasharray: 12 9; }
+/* A right answer: green for a moment. */
+.tg.is-flash .tg__fill { fill: rgba(39, 174, 99, .42); }
+.tg.is-flash .tg__edge { stroke: var(--right); }
+.tg.is-flash { filter: drop-shadow(0 0 8px rgba(39, 174, 99, .55)); }
+/* A shape glowing softly (both parts lit together). */
+.tg.is-soft .tg__edge { filter: drop-shadow(0 0 6px rgba(224, 163, 28, .9)); }
+/* Being dragged. */
+.tg.is-lifted { filter: drop-shadow(0 8px 10px rgba(40, 40, 90, .3)); cursor: grabbing; }
+.tg.is-grab { cursor: grab; }
+.tg.is-picked .tg__edge { stroke: var(--gold); stroke-width: 6; }
+
+.tg__pen {
+  fill: var(--gold);
+  stroke: #fff;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 5px rgba(224, 163, 28, .9));
+}
+
+.tg__line {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.tg__line.is-bound  { stroke: var(--orange); stroke-width: 7.5; }
+.tg__line.is-bound-wrong { stroke: var(--wrong-face); stroke-width: 7.5; }
+.tg__line.is-cut    { stroke: var(--edge); stroke-width: 4; }
+.tg__line.is-join   { stroke: #9c9aaa; stroke-width: 4; stroke-dasharray: 10 8; stroke-linecap: butt; }
+.tg__line.is-draft  { stroke: var(--orange); stroke-width: 5; stroke-dasharray: 2 10; opacity: 1; }
+.tg__line.is-cut-v  { stroke: var(--red); stroke-width: 4; stroke-dasharray: 10 8; stroke-linecap: butt; }
+.tg__mask { fill: none; stroke: #fff; stroke-width: 22; stroke-linecap: round; }
+
+/* the hit area round a whole outline, and round a part to tap */
+.tg__hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 46;
+  stroke-linejoin: round;
+  pointer-events: all;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.figure-label {
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 26px;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--halo);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+.tg__label { opacity: 0; }
+.tg__label.is-measure { font-size: 24px; }
+.tg__label.is-small  { font-size: 20px; }
+.tg__label.is-tiny   { font-size: 17px; }
+.tg__label.is-ask    { fill: var(--red); font-size: 32px; }
+.tg__label.is-area   { font-size: 22px; stroke: none; }
+.tg__label.is-head   { fill: var(--edge); font-size: 24px; }
+.tg__label.is-orange { fill: var(--orange); }
+.tg__label.is-num    { fill: var(--orange); font-size: 24px; }
+
+.tg__measure { opacity: 0; }
+.tg__measure-tick { fill: none; stroke: rgba(92, 96, 132, .5); stroke-width: 1.6; }
+.tg__measure-line { fill: none; stroke: var(--measure); stroke-width: 2.4; }
+.tg__measure-head { fill: none; stroke: var(--measure); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* A corner asking to be touched. */
+.tg__dot { opacity: 0; }
+.tg__dot-core { fill: var(--orange); stroke: #fff; stroke-width: 3; }
+.tg__dot-halo { fill: var(--gold); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.tg__dot-hit  { fill: transparent; stroke: none; cursor: pointer; }
+.tg__dot.is-picked .tg__dot-core { fill: #fff; stroke: var(--orange); }
+
+/* The burst beside a right answer. */
+.qz-bit--sky   { fill: #6aa8ee; }
+.qz-bit--gold  { fill: var(--gold); }
+.qz-bit--pink  { fill: var(--red-hi); }
+.qz-bit--mint  { fill: #4cbf80; }
+.qz-bit--white { fill: #fff; stroke: #e6d8c8; stroke-width: 1; }
+
+/* ---- the answers to tap ----------------------------------------------------- */
+.opts {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1cqw;
+}
+.opts-title {
+  margin: 0;
+  font-weight: 800;
+  font-size: 2.05cqw;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+}
+.choice {
+  --edge: .36cqw;
+  --sink: 0px;
+  position: relative;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 4.6cqw;
+  padding: .16em 1em .22em;
+  border: .17cqw solid var(--edge);
+  border-radius: 1.1cqw;
+  background: linear-gradient(180deg, #ffffff 0%, #f1eef8 100%);
+  box-shadow:
+    0 var(--edge) 0 #b7c3e2,
+    0 calc(var(--edge) + .3cqw) .8cqw var(--shadow);
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 2.1cqw;
+  line-height: 1.15;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+  translate: 0 var(--sink);
+  transition: filter .18s ease, background .25s ease, border-color .25s ease, opacity .25s ease, color .25s ease;
+}
+.choice:hover { filter: brightness(1.03); border-color: var(--gold-deep); }
+.choice:focus-visible { outline: .2cqw solid var(--gold); outline-offset: .25cqw; }
+.choice.is-right {
+  border-color: var(--right-deep);
+  background: linear-gradient(180deg, #3cc477 0%, var(--right-face) 100%);
+  box-shadow: 0 var(--edge) 0 var(--right-deep), 0 0 1.2cqw rgba(39, 174, 99, .45);
+  color: #fff;
+}
+.choice.is-wrong {
+  border-color: var(--wrong-deep);
+  background: linear-gradient(180deg, #f2a050 0%, var(--wrong-face) 100%);
+  box-shadow: 0 var(--edge) 0 var(--wrong-deep), 0 0 1.2cqw rgba(229, 138, 46, .45);
+  color: #fff;
+}
+.choice.is-done { cursor: default; pointer-events: none; }
+.choice.is-struck {
+  opacity: .4;
+  pointer-events: none;
+  cursor: default;
+  text-decoration: line-through;
+  text-decoration-thickness: .1em;
+}
+sup { font-size: .62em; line-height: 0; vertical-align: .62em; }
+
+/* ---- a fraction stood up (mathtext.js) ------------------------------------- */
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  vertical-align: middle;
+  margin: .04em .12em .04em .06em;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+.frac__n, .frac__d { display: block; padding: 0 .16em; font-size: .78em; }
+.frac__d { padding-top: .08em; border-top: .09em solid currentColor; }
+.frac-group { display: inline-flex; align-items: center; white-space: nowrap; }
+
+/* ---- cards on the stage ------------------------------------------------------ */
+/* A key idea: peach with an orange rim, the key word in holly red. */
+.idea {
+  max-width: 38cqw;
+  padding: .55em 1.1em .6em;
+  border: .2cqw solid #ea8a3c;
+  border-radius: 1.4cqw;
+  background: #fff1e2;
+  box-shadow: 0 .5cqw 1.2cqw var(--shadow);
+  font-weight: 800;
+  font-size: 2.15cqw;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--ink);
+  opacity: 0;
+}
+.idea--wide { max-width: 60cqw; }
+.idea em { font-style: normal; color: var(--red); }
+.idea.is-lit { box-shadow: 0 0 0 .3cqw rgba(224, 163, 28, .55), 0 .5cqw 1.2cqw var(--shadow); }
+
+/* The sum a perimeter is built in, and other working. */
+.sum {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .25em;
+  padding: .6em 1em .7em;
+  border: .18cqw solid var(--edge);
+  border-radius: 1.4cqw;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 .5cqw 1.2cqw var(--shadow);
+  font-weight: 800;
+  font-size: 2.25cqw;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+}
+.sum__head { display: flex; align-items: baseline; gap: .35em; }
+.sum__ask { color: var(--red); }
+.sum__row { display: flex; align-items: baseline; gap: .3em; min-height: 1.25em; }
+.sum__row:empty { display: none; }
+.sum__term { color: var(--orange); display: inline-block; }
+.sum__op { color: var(--ink-soft); display: inline-block; }
+.sum__total { color: var(--red); display: inline-block; }
+.sum__total.is-glowing, .sum__term.is-glowing { color: var(--red); }
+
+/* A number on its way into the sum. */
+.flyer {
+  font-weight: 800;
+  font-size: 2.25cqw;
+  line-height: 1;
+  color: var(--orange);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* A line of working on a plate: the area card. */
+.plate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .1em;
+  padding: .5em 1.1em .6em;
+  border: .2cqw solid #ea8a3c;
+  border-radius: 1.4cqw;
+  background: #fff1e2;
+  box-shadow: 0 .5cqw 1.2cqw var(--shadow);
+  font-weight: 800;
+  font-size: 2.25cqw;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+}
+.plate--centre { align-items: center; text-align: center; }
+.plate__head { color: var(--ink-soft); font-size: .9em; }
+.plate__row { display: flex; align-items: baseline; gap: .3em; }
+.plate__row[hidden] { display: none; }
+.plate .hot { color: var(--red); display: inline-block; }
+.plate .num { display: inline-block; }
+
+.caption {
+  font-weight: 800;
+  font-size: 2.1cqw;
+  white-space: nowrap;
+  color: var(--edge);
+  opacity: 0;
+}
+.caption--big { font-size: 2.35cqw; color: var(--ink); }
+.equals {
+  font-weight: 800;
+  font-size: 4.4cqw;
+  line-height: 1;
+  color: var(--red);
+  opacity: 0;
+}
+
+/* ---- the dropdown blank on the figure --------------------------------------- */
+.dd-spot { font-size: 2cqw; z-index: 6; }
+.dropdown { position: relative; display: inline-block; vertical-align: middle; }
+.dropdown__btn {
+  --edge: .3cqw;
+  --sink: 0px;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  min-width: 5.6em;
+  padding: .1em .55em .14em .75em;
+  border: .18cqw solid var(--edge);
+  border-radius: .5em;
+  background: #fff;
+  box-shadow: 0 var(--edge) 0 #b7c3e2;
+  font: inherit;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  translate: 0 var(--sink);
+  transition: border-color .25s ease, background .25s ease, opacity .25s ease, filter .25s ease, color .25s ease;
+}
+.dropdown__word { flex: 1 1 auto; text-align: center; }
+.dropdown__btn .chev { width: .66em; height: .48em; margin-left: auto; flex: none; color: var(--edge); }
+.dropdown__btn:focus-visible { outline: .2cqw solid var(--gold); outline-offset: .2cqw; }
+.dropdown__btn.is-asking { border-color: var(--gold-deep); }
+.dropdown__btn.is-right {
+  border-color: var(--right-deep);
+  background: var(--right-face);
+  color: #fff;
+  box-shadow: 0 var(--edge) 0 var(--right-deep), 0 0 1cqw rgba(39, 174, 99, .45);
+}
+.dropdown__btn.is-wrong {
+  border-color: var(--wrong-deep);
+  background: var(--wrong-face);
+  color: #fff;
+  box-shadow: 0 var(--edge) 0 var(--wrong-deep), 0 0 1cqw rgba(229, 138, 46, .45);
+}
+.dropdown.is-done .dropdown__btn { pointer-events: none; }
+.dropdown.is-done .chev { display: none; }
+.dropdown.is-locked .dropdown__btn { opacity: .42; filter: grayscale(.5); pointer-events: none; }
+.dropdown__list {
+  position: absolute;
+  left: 0;
+  top: calc(100% + .5cqw);
+  z-index: 8;
+  min-width: 100%;
+  margin: 0;
+  padding: .22em;
+  list-style: none;
+  border: .16cqw solid var(--edge);
+  border-radius: .5em;
+  background: #fff;
+  box-shadow: 0 .8cqw 1.6cqw rgba(40, 40, 90, .28);
+}
+.dropdown__list[hidden] { display: none; }
+.dropdown--up .dropdown__list { top: auto; bottom: calc(100% + .5cqw); }
+/* a blank inside a narrow part of a figure */
+.dd-spot.is-small { font-size: 1.6cqw; }
+.dropdown__item {
+  padding: .1em .7em;
+  border-radius: .35em;
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+}
+.dropdown__item:hover,
+.dropdown__item.is-focus { background: #fde9c0; color: var(--ink); }
+.dropdown__tick { width: .9em; height: .9em; display: none; flex: none; }
+.dropdown__btn.is-right .dropdown__tick { display: block; }
+
+/* ---- Continue, Skip and Play again ----------------------------------------- */
+.next-btn {
+  --edge: .42cqw;
+  --sink: 0px;
+  position: absolute;
+  right: 5.6cqw;
+  bottom: 5cqw;
+  z-index: 6;
+  width: 5.4cqw;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: .22cqw solid #fff;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 22%, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, var(--gold-hi) 0%, var(--gold) 52%, #c98a12 100%);
+  box-shadow:
+    0 var(--edge) 0 var(--gold-deep),
+    0 0 1.2cqw rgba(224, 163, 28, .6),
+    0 calc(var(--edge) + .4cqw) 1cqw var(--shadow);
+  cursor: pointer;
+  translate: 0 var(--sink);
+  opacity: 0;
+  transition: filter .18s ease;
+}
+.next-btn[hidden] { display: none; }
+.next-btn:hover { filter: brightness(1.06); }
+.next-btn:focus-visible { outline: .22cqw solid var(--ink); outline-offset: .3cqw; }
+.next-btn svg { width: 60%; height: 60%; filter: drop-shadow(0 .2cqw 0 var(--gold-deep)); }
+
+.skip-btn {
+  position: absolute;
+  right: 5.8cqw;
+  bottom: 5.4cqw;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  padding: .14em .75em .18em .9em;
+  border: .14cqw solid rgba(43, 47, 110, .45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .8);
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 1.4cqw;
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, background .18s ease, border-color .18s ease;
+}
+/* on, a beat after its page starts explaining, so a quick hand-over never
+   makes it flicker */
+.skip-btn.is-on {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity .3s ease .6s, background .18s ease, border-color .18s ease;
+}
+.skip-btn[hidden] { display: none; }
+.skip-btn:hover { background: #fff; border-color: var(--ink); }
+.skip-btn:focus-visible { outline: .2cqw solid var(--gold); outline-offset: .2cqw; }
+.skip-btn svg { width: .95em; height: .95em; }
+
+.end-actions {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  gap: 1cqw;
+}
+.end-actions[hidden] { display: none; }
+.end-btn {
+  --edge: .38cqw;
+  --sink: 0px;
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  padding: .3em 1.2em .36em;
+  border: .2cqw solid #fff;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 50% 10%, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, var(--red-hi) 0%, var(--red) 55%, #a82824 100%);
+  box-shadow: 0 var(--edge) 0 var(--red-deep), 0 0 1.2cqw rgba(224, 163, 28, .5);
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 2.1cqw;
+  color: #fff;
+  cursor: pointer;
+  translate: 0 var(--sink);
+  opacity: 0;
+}
+.end-btn svg { width: 1em; height: 1em; }
+.end-btn:focus-visible { outline: .22cqw solid var(--gold); outline-offset: .3cqw; }
+
+/* ---- the hand that shows the move ------------------------------------------ */
+.hand-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  pointer-events: none;
+  overflow: visible;
+}
+.hand-layer .hand {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0;
+  filter: drop-shadow(0 3px 5px rgba(40, 40, 90, .35));
+}
+.hand-layer .hand__ring { fill: none; stroke: var(--orange); stroke-width: 3; opacity: 0; }
+
+.gate { display: none; }
+
+/* the second heading on a card of two sums */
+.plate__head--gap { margin-top: .45em; }
